@@ -7,7 +7,8 @@ import (
 
 	"golang.org/x/sync/errgroup"
 
-	"concurrent-aggregator/services"
+	"concurrent-aggregator/services/order"
+	"concurrent-aggregator/services/profile"
 )
 
 // WithTimeout optional function to set the timeout in an aggregator.
@@ -20,12 +21,12 @@ var WithTimeout = func(timeout time.Duration) func(*UserAggregator) {
 }
 
 type UserAggregator struct {
-	profileService services.ProfileService
-	ordersService  services.OrderService
+	profileService profile.Service
+	ordersService  order.Service
 	timeout        time.Duration
 }
 
-func New(ps services.ProfileService, os services.OrderService, options ...func(*UserAggregator)) UserAggregator {
+func New(ps profile.Service, os order.Service, options ...func(*UserAggregator)) UserAggregator {
 	ua := &UserAggregator{
 		profileService: ps,
 		ordersService:  os,
@@ -42,8 +43,8 @@ func (ua UserAggregator) Aggregate(id int) (string, error) {
 	defer cancel()
 
 	var (
-		user  string
-		order string
+		user       string
+		orderValue string
 	)
 
 	g, ctx := errgroup.WithContext(ctx)
@@ -53,7 +54,7 @@ func (ua UserAggregator) Aggregate(id int) (string, error) {
 			return err
 		}
 
-		user = u
+		user = u.Name
 
 		return nil
 	})
@@ -63,7 +64,7 @@ func (ua UserAggregator) Aggregate(id int) (string, error) {
 			return err
 		}
 
-		order = o
+		orderValue = o.Order
 
 		return nil
 	})
@@ -73,5 +74,5 @@ func (ua UserAggregator) Aggregate(id int) (string, error) {
 		return "", err
 	}
 
-	return fmt.Sprintf("User: %s | Orders: %s", user, order), nil
+	return fmt.Sprintf("User: %s | Orders: %s", user, orderValue), nil
 }

@@ -6,25 +6,27 @@ import (
 	"time"
 
 	"concurrent-aggregator/aggregator"
-	"concurrent-aggregator/services"
+	"concurrent-aggregator/services/mock"
+	"concurrent-aggregator/services/order"
+	"concurrent-aggregator/services/profile"
 )
 
 //nolint:gochecknoglobals,unused // utilities to test the functionality
 var (
-	profileSuccessResponse = func(sleep time.Duration) services.MockResponse {
-		return services.MockResponse{
+	profileSuccessResponse = func(sleep time.Duration) mock.Response[profile.Response] {
+		return mock.Response[profile.Response]{
 			Sleep: sleep,
-			Val:   "Alice",
+			Val:   profile.Response{Name: "Alice"},
 		}
 	}
-	orderSuccessResponse = func(sleep time.Duration) services.MockResponse {
-		return services.MockResponse{
+	orderSuccessResponse = func(sleep time.Duration) mock.Response[order.Response] {
+		return mock.Response[order.Response]{
 			Sleep: sleep,
-			Val:   "5",
+			Val:   order.Response{Order: "5"},
 		}
 	}
-	errorResponse = func(sleep time.Duration) services.MockResponse {
-		return services.MockResponse{
+	errorOrderResponse = func(sleep time.Duration) mock.Response[order.Response] {
+		return mock.Response[order.Response]{
 			Sleep: sleep,
 			Err:   errors.New("network error"),
 		}
@@ -32,9 +34,9 @@ var (
 )
 
 func main() {
-	ps := services.NewProfileMockService(profileSuccessResponse(time.Millisecond))
-	os := services.NewOrderMockService(orderSuccessResponse(time.Millisecond))
-	ua := aggregator.New(ps, os, aggregator.WithTimeout(time.Microsecond*2))
+	ps := profile.NewMockService(profileSuccessResponse(time.Millisecond))
+	os := order.NewMockService(orderSuccessResponse(time.Millisecond))
+	ua := aggregator.New(ps, os, aggregator.WithTimeout(time.Second*2))
 
 	start := time.Now()
 
