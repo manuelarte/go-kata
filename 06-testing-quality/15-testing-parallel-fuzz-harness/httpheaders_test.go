@@ -14,23 +14,23 @@ func TestNormalizeHeaderKeyNoErrors(t *testing.T) {
 	}{
 		"no spaces only lowercase": {
 			input:    "test",
-			expected: "test",
+			expected: "Test",
 		},
 		"no spaces with numbers": {
 			input:    "test1",
-			expected: "test1",
+			expected: "Test1",
 		},
 		"no spaces with -": {
 			input:    "test-",
-			expected: "test-",
+			expected: "Test-",
 		},
 		"no spaces with numbers and -": {
 			input:    "test-1",
-			expected: "test-1",
+			expected: "Test-1",
 		},
 		"space with numbers and -": {
 			input:    "test - 1",
-			expected: "test - 1",
+			expected: "Test - 1",
 		},
 		"canonical header content-type": {
 			input:    "content-type",
@@ -47,7 +47,7 @@ func TestNormalizeHeaderKeyNoErrors(t *testing.T) {
 				return
 			}
 			if got != tt.expected {
-				t.Errorf("NormalizeHeaderKey() = %v, want %v", got, tt.input)
+				t.Errorf("NormalizeHeaderKey() = %v, want %v", got, tt.expected)
 			}
 		})
 	}
@@ -71,9 +71,22 @@ func TestNormalizeHeaderKeyErrors(t *testing.T) {
 
 			_, err := NormalizeHeaderKey(tt.input)
 			if !errors.Is(err, tt.expected) {
-				t.Errorf("NormalizeHeaderKey() error = %v, want %v", err, tt.expected)
+				t.Errorf("NormalizeHeaderKey() error = %v, wantErr %v", err, tt.expected)
 				return
 			}
 		})
 	}
+}
+
+func FuzzNormalizeHeaderKey(f *testing.F) {
+	testcases := []string{"Hello, world", " ", "!12345"}
+	for _, tc := range testcases {
+		f.Add(tc) // Use f.Add to provide a seed corpus
+	}
+	f.Fuzz(func(t *testing.T, orig string) {
+		_, err := NormalizeHeaderKey(orig)
+		if err != nil {
+			t.Errorf("NormalizeHeaderKey() error = %v", err)
+		}
+	})
 }

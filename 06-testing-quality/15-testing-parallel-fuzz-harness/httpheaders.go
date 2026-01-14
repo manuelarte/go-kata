@@ -2,6 +2,7 @@ package testing_parallel_fuzz_harness
 
 import (
 	"fmt"
+	"net/http"
 	"unicode"
 )
 
@@ -17,7 +18,7 @@ func NormalizeHeaderKey(s string) (string, error) {
 	if err := isASCII(s); err != nil {
 		return "", fmt.Errorf("found non-ascii characters: %w", err)
 	}
-	return s, nil
+	return http.CanonicalHeaderKey(s), nil
 }
 
 func isASCII(s string) error {
